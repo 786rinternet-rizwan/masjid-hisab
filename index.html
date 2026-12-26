@@ -1,75 +1,122 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Masjid Hisab Book</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f3f4f6; color: #111827; padding-bottom: 40px; }
+    body { margin: 0; background: #f3f4f6; color: #111827; padding-bottom: 50px; }
+
+    /* Topbar */
     .topbar {
-      background: #065f46; color: #fff; padding: 14px 16px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: #065f46; color: #fff; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     }
-    .topbar h1 { margin: 0; font-size: 18px; }
-    .topbar-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .topbar h1 { margin: 0; font-size: 17px; }
+    .topbar-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     input[type="month"], input, select {
       padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;
     }
     .btn {
       padding: 8px 12px; border: none; border-radius: 6px; cursor: pointer;
-      font-weight: 600; font-size: 14px;
+      font-weight: 600; font-size: 13px;
     }
     .btn-light { background: #fff; color: #065f46; }
     .btn-primary { background: #059669; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; padding: 4px 8px; font-size: 12px; }
+    .btn-danger { background: #fee2e2; color: #dc2626; padding: 4px 8px; font-size: 12px; border-radius: 5px; }
     .btn-dark { background: #1f2937; color: #fff; }
-    .container { max-width: 960px; margin: 14px auto; padding: 0 12px; }
-    .cards {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px; margin-bottom: 14px;
+
+    .container { max-width: 960px; margin: 10px auto; padding: 0 10px; }
+
+    /* Summary Strip (Money Manager style) */
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: #fff; padding: 12px 8px; border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 12px; text-align: center;
     }
-    .card {
-      background: #fff; padding: 12px; border-radius: 8px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08); text-align: center;
+    .summary-strip small { display: block; font-size: 11px; color: #6b7280; margin-bottom: 2px; }
+    .summary-strip strong { font-size: 15px; }
+    .c-inc { color: #2563eb; }
+    .c-exp { color: #dc2626; }
+    .c-bal { color: #111827; }
+    .opening-bar {
+      font-size: 12px; color: #4b5563; background: #e5e7eb; padding: 6px 10px;
+      border-radius: 6px; margin-bottom: 12px; display: flex; justify-content: space-between;
     }
-    .card small { color: #6b7280; display: block; margin-bottom: 4px; }
-    .card strong { font-size: 18px; }
-    .card.inc strong { color: #059669; }
-    .card.exp strong { color: #dc2626; }
-    .card.bal strong { color: #1d4ed8; }
+
+    /* Panels */
     .panel {
-      background: #fff; padding: 14px; border-radius: 8px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 14px;
+      background: #fff; padding: 12px; border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 12px;
     }
-    .panel h2 { margin: 0 0 10px; font-size: 16px; }
+    .panel h2 { margin: 0 0 10px; font-size: 15px; color: #111827; }
+
+    /* Auto Juma Boxes */
     .juma-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px;
     }
     .juma-box {
-      border: 1px solid #d1d5db; border-radius: 6px; padding: 8px;
+      border: 1px solid #d1d5db; border-radius: 8px; padding: 8px;
       background: #f9fafb; display: flex; flex-direction: column; gap: 6px;
     }
-    .juma-box span { font-size: 13px; font-weight: 600; color: #065f46; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-    .tab-btn {
-      flex: 1; padding: 10px; border: 1px solid #d1d5db; background: #f9fafb;
-      border-radius: 6px; font-weight: 600; cursor: pointer;
+    .juma-box span { font-size: 12px; font-weight: 700; color: #065f46; }
+    .juma-saved {
+      background: #d1fae5; color: #065f46; padding: 6px 8px; border-radius: 6px;
+      font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; align-items: center;
     }
-    .tab-btn.active.inc { background: #059669; color: #fff; border-color: #059669; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .tab-btn {
+      flex: 1; padding: 9px; border: 1px solid #d1d5db; background: #f9fafb;
+      border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;
+    }
+    .tab-btn.active.inc { background: #2563eb; color: #fff; border-color: #2563eb; }
     .tab-btn.active.exp { background: #dc2626; color: #fff; border-color: #dc2626; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .chip {
-      padding: 7px 12px; border-radius: 20px; border: 1px solid #d1d5db;
-      background: #f9fafb; cursor: pointer; font-size: 13px;
+      padding: 6px 11px; border-radius: 20px; border: 1px solid #d1d5db;
+      background: #f9fafb; cursor: pointer; font-size: 12px;
     }
     .chip.selected { background: #1f2937; color: #fff; border-color: #1f2937; }
-    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 10px; }
-    .form-row label { font-size: 12px; color: #4b5563; display: block; margin-bottom: 3px; }
-    .form-row input { width: 100%; }
-    .status { font-size: 13px; margin-left: 8px; color: #065f46; font-weight: 600; }
 
-    /* Ledger / Register Table */
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .form-row label { font-size: 11px; color: #4b5563; display: block; margin-bottom: 3px; }
+    .form-row input { width: 100%; }
+
+    /* View Switcher */
+    .view-tabs { display: flex; border-bottom: 2px solid #e5e7eb; margin-bottom: 10px; }
+    .view-tab {
+      flex: 1; text-align: center; padding: 8px; font-size: 13px; font-weight: 700;
+      color: #6b7280; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px;
+    }
+    .view-tab.active { color: #065f46; border-bottom-color: #065f46; }
+
+    /* Money Manager Style Daily Feed */
+    .day-group {
+      background: #fff; border-radius: 8px; margin-bottom: 8px;
+      overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .day-head {
+      background: #f9fafb; padding: 7px 12px; border-bottom: 1px solid #e5e7eb;
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+    }
+    .day-head-left { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    .day-badge {
+      background: #2563eb; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 10px;
+    }
+    .day-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; border-bottom: 1px solid #f3f4f6; font-size: 13px;
+    }
+    .day-row:last-child { border-bottom: none; }
+    .day-row-left { display: flex; flex-direction: column; }
+    .day-row-left small { color: #6b7280; font-size: 11px; }
+    .day-row-right { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+
+    /* Register / Print Table */
     .register-header { display: none; text-align: center; margin-bottom: 10px; }
     .register-header h2 { margin: 0; font-size: 20px; }
     .register-header p { margin: 4px 0 0; font-size: 14px; }
@@ -80,7 +127,7 @@
     .ledger-col { border-right: 1px solid #111; }
     .ledger-col:last-child { border-right: none; }
     .ledger-col h3 {
-      margin: 0; padding: 6px; text-align: center; font-size: 14px;
+      margin: 0; padding: 6px; text-align: center; font-size: 13px;
       background: #e5e7eb; border-bottom: 1px solid #111;
     }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -89,20 +136,29 @@
     td.amt, th.amt { text-align: right; white-space: nowrap; }
     .summary-print {
       border: 1px solid #111; border-top: none; background: #fff;
-      padding: 8px 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px;
+      padding: 8px 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 12px;
     }
-    .summary-print div { border-right: 1px solid #d1d5db; padding-right: 8px; }
-    .summary-print div:last-child { border-right: none; }
     .khana-note { font-size: 12px; padding: 6px 10px; border: 1px solid #111; border-top: none; background: #f9fafb; }
+
+    /* Popup Toast Notification */
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: #065f46; color: #fff; padding: 12px 20px; border-radius: 30px;
+      font-weight: 700; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      opacity: 0; transition: all 0.25s ease; z-index: 999; pointer-events: none;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.error { background: #dc2626; }
 
     /* Modal */
     .modal-bg {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
       align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
-    .modal { background: #fff; padding: 18px; border-radius: 8px; width: 100%; max-width: 380px; }
-    .modal h3 { margin: 0 0 12px; }
-    .modal label { display: block; font-size: 13px; margin: 8px 0 4px; }
+    .modal { background: #fff; padding: 18px; border-radius: 10px; width: 100%; max-width: 360px; }
+    .modal h3 { margin: 0 0 10px; }
+    .modal label { display: block; font-size: 12px; margin: 8px 0 3px; }
     .modal input { width: 100%; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 
@@ -115,7 +171,8 @@
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
       body { background: #fff; padding: 0; }
-      .no-print, .action-col { display: none !important; }
+      .no-print, .action-col, #dailyView { display: none !important; }
+      #ledgerView { display: block !important; }
       .container { max-width: 100%; margin: 0; padding: 0; }
       .register-header { display: block; }
       .ledger { grid-template-columns: 1fr 1fr !important; border: 1.5px solid #000; }
@@ -134,28 +191,31 @@
     <div class="topbar-controls">
       <input type="month" id="monthPicker" />
       <button class="btn btn-light" onclick="openSettings()">Settings</button>
-      <button class="btn btn-dark" onclick="window.print()">Print / A4 PDF</button>
+      <button class="btn btn-dark" onclick="window.print()">Print / A4</button>
     </div>
   </div>
 
   <div class="container">
-    <!-- Summary Cards -->
-    <div class="cards no-print">
-      <div class="card"><small>Opening Balance</small><strong id="cardOpening">₹0</strong></div>
-      <div class="card inc"><small>Total Income</small><strong id="cardIncome">₹0</strong></div>
-      <div class="card exp"><small>Total Expense</small><strong id="cardExpense">₹0</strong></div>
-      <div class="card bal"><small>Closing Balance</small><strong id="cardClosing">₹0</strong></div>
+    <!-- Top Summary (Money Manager style) -->
+    <div class="summary-strip no-print">
+      <div><small>Income</small><strong class="c-inc" id="cardIncome">₹0</strong></div>
+      <div><small>Expenses</small><strong class="c-exp" id="cardExpense">₹0</strong></div>
+      <div><small>Total Balance</small><strong class="c-bal" id="cardClosing">₹0</strong></div>
+    </div>
+    <div class="opening-bar no-print">
+      <span>Opening Balance (पिछला बचत): <strong id="cardOpening">₹0</strong></span>
+      <span id="syncText"></span>
     </div>
 
-    <!-- Auto Juma Dates Section -->
+    <!-- Auto Juma Dates -->
     <div class="panel no-print">
-      <h2>Auto Juma Chanda (Select Month → Automatic Dates)</h2>
+      <h2>Auto Juma Chanda (जुमा चंदा)</h2>
       <div class="juma-grid" id="jumaGrid"></div>
     </div>
 
-    <!-- Quick Entry Form -->
+    <!-- Add Entry Form -->
     <div class="panel no-print">
-      <h2>Add Entry</h2>
+      <h2>Add Entry (नई एंट्री)</h2>
       <div class="tabs">
         <button class="tab-btn active inc" id="tabInc" onclick="setType('Income')">+ Income</button>
         <button class="tab-btn exp" id="tabExp" onclick="setType('Expense')">- Expense</button>
@@ -182,56 +242,69 @@
         </div>
       </div>
 
-      <button class="btn btn-primary" onclick="saveEntry()">Save Entry</button>
-      <span class="status" id="statusMsg"></span>
+      <button class="btn btn-primary" style="width:100%; padding:11px;" onclick="saveEntry()">Save Entry</button>
     </div>
+
+    <!-- View Tabs -->
+    <div class="view-tabs no-print">
+      <div class="view-tab active" id="vDaily" onclick="switchView('daily')">Daily List (इस महीने की एंट्रीज़)</div>
+      <div class="view-tab" id="vLedger" onclick="switchView('ledger')">Register Table (A4 View)</div>
+    </div>
+
+    <!-- Daily Feed (Money Manager Style) -->
+    <div id="dailyView" class="no-print"></div>
 
     <!-- Register View & A4 Print -->
-    <div class="register-header">
-      <h2 id="printTitle">Masjid Hisab Book</h2>
-      <p id="printMonthLabel"></p>
-    </div>
-
-    <div class="ledger">
-      <div class="ledger-col">
-        <h3>INCOME (आमदनी)</h3>
-        <table>
-          <thead>
-            <tr>
-              <th style="width:72px;">Date</th>
-              <th>Details</th>
-              <th class="amt" style="width:75px;">Amount</th>
-              <th class="action-col" style="width:36px;"></th>
-            </tr>
-          </thead>
-          <tbody id="incomeBody"></tbody>
-        </table>
+    <div id="ledgerView" style="display:none;">
+      <div class="register-header">
+        <h2 id="printTitle">Masjid Hisab Book</h2>
+        <p id="printMonthLabel"></p>
       </div>
 
-      <div class="ledger-col">
-        <h3>EXPENSE (खर्च)</h3>
-        <table>
-          <thead>
-            <tr>
-              <th style="width:72px;">Date</th>
-              <th>Details</th>
-              <th class="amt" style="width:75px;">Amount</th>
-              <th class="action-col" style="width:36px;"></th>
-            </tr>
-          </thead>
-          <tbody id="expenseBody"></tbody>
-        </table>
-      </div>
-    </div>
+      <div class="ledger">
+        <div class="ledger-col">
+          <h3>INCOME (आमदनी)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:68px;">Date</th>
+                <th>Details</th>
+                <th class="amt" style="width:70px;">Amount</th>
+                <th class="action-col" style="width:32px;"></th>
+              </tr>
+            </thead>
+            <tbody id="incomeBody"></tbody>
+          </table>
+        </div>
 
-    <div class="summary-print">
-      <div><strong>Opening:</strong> <span id="sumOpening">₹0</span></div>
-      <div><strong>Total Income:</strong> <span id="sumIncome">₹0</span></div>
-      <div><strong>Total Expense:</strong> <span id="sumExpense">₹0</span></div>
-      <div><strong>Closing Cash:</strong> <span id="sumClosing">₹0</span></div>
+        <div class="ledger-col">
+          <h3>EXPENSE (खर्च)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:68px;">Date</th>
+                <th>Details</th>
+                <th class="amt" style="width:70px;">Amount</th>
+                <th class="action-col" style="width:32px;"></th>
+              </tr>
+            </thead>
+            <tbody id="expenseBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="summary-print">
+        <div><strong>Opening:</strong> <span id="sumOpening">₹0</span></div>
+        <div><strong>Total Income:</strong> <span id="sumIncome">₹0</span></div>
+        <div><strong>Total Expense:</strong> <span id="sumExpense">₹0</span></div>
+        <div><strong>Closing Cash:</strong> <span id="sumClosing">₹0</span></div>
+      </div>
+      <div class="khana-note" id="khanaSummaryLine">Total Khana this month: 0 Time — ₹0</div>
     </div>
-    <div class="khana-note" id="khanaSummaryLine">Total Khana this month: 0 Time — ₹0</div>
   </div>
+
+  <!-- Toast Popup -->
+  <div id="toast">✅ सेव हो गया!</div>
 
   <!-- Settings Modal -->
   <div class="modal-bg no-print" id="settingsModal">
@@ -265,6 +338,7 @@
     };
     let entries = [];
     let openingBalance = 0;
+    let toastTimer;
 
     const INCOME_CATS = ['Juma Chanda', 'Nikah Chanda', 'Peti / Gullak Chanda', 'Anya Chanda / Fund'];
     const EXPENSE_CATS = [
@@ -277,6 +351,25 @@
       'Repair / Maintenance',
       'Other'
     ];
+
+    function vibrate(pattern = 60) {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = isError ? 'show error' : 'show';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.className = ''; }, 2600);
+    }
+
+    function switchView(view) {
+      document.getElementById('dailyView').style.display = view === 'daily' ? 'block' : 'none';
+      document.getElementById('ledgerView').style.display = view === 'ledger' ? 'block' : 'none';
+      document.getElementById('vDaily').classList.toggle('active', view === 'daily');
+      document.getElementById('vLedger').classList.toggle('active', view === 'ledger');
+    }
 
     function init() {
       const now = new Date();
@@ -335,7 +428,7 @@
       const fridays = [];
       const d = new Date(y, m - 1, 1);
       while (d.getMonth() === m - 1) {
-        if (d.getDay() === 5) { // Friday
+        if (d.getDay() === 5) {
           const dd = String(d.getDate()).padStart(2, '0');
           const mm = String(m).padStart(2, '0');
           fridays.push(`${y}-${mm}-${dd}`);
@@ -350,18 +443,25 @@
       return `${d}-${m}-${y.slice(2)}`;
     }
 
+    function getDayName(iso) {
+      const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      const d = new Date(iso + 'T00:00:00');
+      return days[d.getDay()];
+    }
+
     function renderJumaBoxes(monthStr) {
       const grid = document.getElementById('jumaGrid');
       const fridays = getFridaysOfMonth(monthStr);
       grid.innerHTML = '';
       fridays.forEach((fDate, idx) => {
-        const existing = entries.find(e => e.type === 'Income' && e.category === 'Juma Chanda' && e.date === fDate);
+        const matches = entries.filter(e => e.type === 'Income' && e.category === 'Juma Chanda' && e.date === fDate);
+        const total = matches.reduce((s, e) => s + Number(e.amount || 0), 0);
         const box = document.createElement('div');
         box.className = 'juma-box';
         box.innerHTML = `
           <span>Juma ${idx + 1} (${formatDateShort(fDate)})</span>
-          ${existing
-            ? `<div style="color:#059669;font-weight:700;">Saved: ₹${existing.amount}</div>`
+          ${matches.length > 0
+            ? `<div class="juma-saved"><span>Saved: ₹${total.toLocaleString('en-IN')}</span><span>✔</span></div>`
             : `<div style="display:flex;gap:6px;">
                  <input type="number" id="jumaAmt_${fDate}" placeholder="Amount ₹" style="width:100%;" />
                  <button class="btn btn-primary" onclick="saveJuma('${fDate}')">Save</button>
@@ -374,9 +474,9 @@
 
     async function loadData() {
       const month = document.getElementById('monthPicker').value;
-      setStatus('Loading...');
+      document.getElementById('syncText').textContent = 'Syncing...';
       try {
-        const res = await fetch(`${API_URL}?action=getData&month=${encodeURIComponent(month)}`);
+        const res = await fetch(`${API_URL}?action=getData&month=${encodeURIComponent(month)}&_t=${Date.now()}`);
         const data = await res.json();
         if (data.status === 'ok') {
           openingBalance = Number(data.openingBalance || 0);
@@ -385,15 +485,75 @@
           document.getElementById('appTitle').textContent = settings.masjid_name;
           document.getElementById('printTitle').textContent = settings.masjid_name;
           document.getElementById('printMonthLabel').textContent = `Hisab Mahina: ${month}`;
-          renderJumaBoxes(month);
-          renderLedger();
-          setStatus('');
+          renderAll(month);
+          document.getElementById('syncText').textContent = 'Synced ✓';
         } else {
-          setStatus('Error loading data');
+          document.getElementById('syncText').textContent = 'Error';
         }
       } catch (e) {
-        setStatus('Network error');
+        document.getElementById('syncText').textContent = 'Offline';
       }
+    }
+
+    function renderAll(month) {
+      renderJumaBoxes(month);
+      renderDailyFeed();
+      renderLedger();
+    }
+
+    function renderDailyFeed() {
+      const wrap = document.getElementById('dailyView');
+      if (entries.length === 0) {
+        wrap.innerHTML = '<div class="panel" style="text-align:center;color:#6b7280;">Is mahine abhi koi entry nahi hai.</div>';
+        return;
+      }
+
+      const grouped = {};
+      entries.forEach(e => {
+        if (!grouped[e.date]) grouped[e.date] = [];
+        grouped[e.date].push(e);
+      });
+
+      const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+      wrap.innerHTML = '';
+
+      sortedDates.forEach(date => {
+        const dayEntries = grouped[date];
+        const dayInc = dayEntries.filter(e => e.type === 'Income').reduce((s, e) => s + Number(e.amount), 0);
+        const dayExp = dayEntries.filter(e => e.type === 'Expense').reduce((s, e) => s + Number(e.amount), 0);
+
+        const groupDiv = document.createElement('div');
+        groupDiv.className = 'day-group';
+        groupDiv.innerHTML = `
+          <div class="day-head">
+            <div class="day-head-left">
+              <span>${formatDateShort(date)}</span>
+              <span class="day-badge">${getDayName(date)}</span>
+            </div>
+            <div>
+              ${dayInc ? `<span class="c-inc" style="margin-right:8px;">₹${dayInc.toLocaleString('en-IN')}</span>` : ''}
+              ${dayExp ? `<span class="c-exp">₹${dayExp.toLocaleString('en-IN')}</span>` : ''}
+            </div>
+          </div>
+          ${dayEntries.map(item => {
+            let sub = item.note || '';
+            if (item.category === 'Khana' && item.times) sub = `${item.times} Time${sub ? ' • ' + sub : ''}`;
+            return `
+              <div class="day-row">
+                <div class="day-row-left">
+                  <strong>${item.category}</strong>
+                  ${sub ? `<small>${sub}</small>` : ''}
+                </div>
+                <div class="day-row-right">
+                  <span class="${item.type === 'Income' ? 'c-inc' : 'c-exp'}">₹${Number(item.amount).toLocaleString('en-IN')}</span>
+                  <button class="btn-danger" onclick="deleteEntry('${item.id}')">X</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `;
+        wrap.appendChild(groupDiv);
+      });
     }
 
     function renderLedger() {
@@ -415,7 +575,7 @@
           <td>${formatDateShort(item.date)}</td>
           <td>${details}</td>
           <td class="amt">₹${Number(item.amount).toLocaleString('en-IN')}</td>
-          <td class="action-col"><button class="btn btn-danger" onclick="deleteEntry('${item.id}')">X</button></td>
+          <td class="action-col"><button class="btn-danger" onclick="deleteEntry('${item.id}')">X</button></td>
         `;
 
         if (item.type === 'Income') {
@@ -457,61 +617,112 @@
     }
 
     async function saveJuma(fDate) {
-      const val = document.getElementById(`jumaAmt_${fDate}`).value;
-      if (!val || Number(val) <= 0) return alert('Amount daalo');
-      setStatus('Saving Juma...');
-      const data = await postAction({
-        action: 'addEntry',
+      const input = document.getElementById(`jumaAmt_${fDate}`);
+      const val = Number(input.value);
+      if (!val || val <= 0) return showToast('Amount daalo!', true);
+
+      vibrate(40);
+      const tempId = 'TEMP_' + Date.now();
+      const newEntry = {
+        id: tempId,
         date: fDate,
+        month: fDate.substring(0, 7),
         type: 'Income',
         category: 'Juma Chanda',
         times: '',
         note: '',
-        amount: Number(val)
-      });
-      if (data.status === 'ok') {
-        setStatus('Saved!');
-        loadData();
-      } else {
-        setStatus('Save failed');
+        amount: val
+      };
+
+      // Instant screen update (no disappear!)
+      entries.push(newEntry);
+      renderAll(document.getElementById('monthPicker').value);
+      showToast(`✅ Juma ₹${val.toLocaleString('en-IN')} सेव हो गया!`);
+      vibrate([60, 40, 60]);
+
+      try {
+        const data = await postAction({
+          action: 'addEntry',
+          date: fDate,
+          type: 'Income',
+          category: 'Juma Chanda',
+          times: '',
+          note: '',
+          amount: val
+        });
+        if (data.status === 'ok' && data.id) {
+          const idx = entries.findIndex(e => e.id === tempId);
+          if (idx > -1) entries[idx].id = data.id;
+        }
+      } catch (e) {
+        showToast('Sheet sync failed, check net', true);
       }
     }
 
     async function saveEntry() {
       const date = document.getElementById('entryDate').value;
-      const amount = document.getElementById('entryAmount').value;
+      const amount = Number(document.getElementById('entryAmount').value);
       const times = (currentType === 'Expense' && selectedCategory === 'Khana')
         ? document.getElementById('entryTimes').value : '';
       const note = document.getElementById('entryNote').value.trim();
 
-      if (!date || !amount || Number(amount) <= 0) return alert('Date aur Amount zaroori hai');
-      setStatus('Saving...');
-      const data = await postAction({
-        action: 'addEntry',
+      if (!date || !amount || amount <= 0) return showToast('Date aur Amount zaroori hai', true);
+
+      vibrate(40);
+      const month = document.getElementById('monthPicker').value;
+      const tempId = 'TEMP_' + Date.now();
+      const newEntry = {
+        id: tempId,
         date,
+        month: date.substring(0, 7),
         type: currentType,
         category: selectedCategory,
-        times,
+        times: times === '' ? '' : Number(times),
         note,
-        amount: Number(amount)
-      });
-      if (data.status === 'ok') {
-        document.getElementById('entryAmount').value = '';
-        document.getElementById('entryTimes').value = '';
-        document.getElementById('entryNote').value = '';
-        setStatus('Saved!');
-        loadData();
-      } else {
-        setStatus('Save failed');
+        amount
+      };
+
+      if (newEntry.month === month) {
+        entries.push(newEntry);
+        renderAll(month);
+      }
+
+      document.getElementById('entryAmount').value = '';
+      document.getElementById('entryTimes').value = '';
+      document.getElementById('entryNote').value = '';
+      showToast(`✅ ${selectedCategory} ₹${amount.toLocaleString('en-IN')} सेव हो गया!`);
+      vibrate([60, 40, 60]);
+
+      try {
+        const data = await postAction({
+          action: 'addEntry',
+          date,
+          type: currentType,
+          category: selectedCategory,
+          times,
+          note,
+          amount
+        });
+        if (data.status === 'ok' && data.id) {
+          const idx = entries.findIndex(e => e.id === tempId);
+          if (idx > -1) entries[idx].id = data.id;
+        }
+      } catch (e) {
+        showToast('Sheet sync failed, check net', true);
       }
     }
 
     async function deleteEntry(id) {
       if (!confirm('Yeh entry delete karni hai?')) return;
-      setStatus('Deleting...');
-      const data = await postAction({ action: 'deleteEntry', id });
-      if (data.status === 'ok') loadData();
-      else setStatus('Delete failed');
+      vibrate(40);
+      entries = entries.filter(e => e.id !== id);
+      renderAll(document.getElementById('monthPicker').value);
+      showToast('🗑️ Entry deleted');
+      try {
+        await postAction({ action: 'deleteEntry', id });
+      } catch (e) {
+        showToast('Delete sync failed', true);
+      }
     }
 
     function openSettings() {
@@ -533,18 +744,13 @@
         qari_salary: Number(document.getElementById('setQari').value || 9000),
         khadim_salary: Number(document.getElementById('setKhadim').value || 8000)
       };
-      setStatus('Saving settings...');
-      const data = await postAction({ action: 'updateSettings', settings: newSettings });
-      if (data.status === 'ok') {
-        closeSettings();
-        loadData();
-      } else {
-        setStatus('Failed to save settings');
-      }
-    }
-
-    function setStatus(msg) {
-      document.getElementById('statusMsg').textContent = msg;
+      settings = { ...settings, ...newSettings };
+      document.getElementById('appTitle').textContent = settings.masjid_name;
+      document.getElementById('printTitle').textContent = settings.masjid_name;
+      closeSettings();
+      vibrate([60, 40, 60]);
+      showToast('✅ Settings सेव हो गई!');
+      await postAction({ action: 'updateSettings', settings: newSettings });
     }
 
     init();
