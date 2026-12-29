@@ -29,11 +29,11 @@
 
     .container { max-width: 960px; margin: 10px auto; padding: 0 10px; }
 
-    /* Summary Strip (Money Manager style) */
+    /* Summary Strip */
     .summary-strip {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
       background: #fff; padding: 12px 8px; border-radius: 10px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 12px; text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 10px; text-align: center;
     }
     .summary-strip small { display: block; font-size: 11px; color: #6b7280; margin-bottom: 2px; }
     .summary-strip strong { font-size: 15px; }
@@ -86,6 +86,15 @@
     .form-row label { font-size: 11px; color: #4b5563; display: block; margin-bottom: 3px; }
     .form-row input { width: 100%; }
 
+    /* Filter Bar */
+    .filter-bar {
+      background: #fff; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06); font-size: 12px;
+    }
+    .filter-controls { display: flex; align-items: center; gap: 6px; }
+    .filter-controls input[type="date"] { padding: 5px 8px; font-size: 12px; }
+
     /* View Switcher */
     .view-tabs { display: flex; border-bottom: 2px solid #e5e7eb; margin-bottom: 10px; }
     .view-tab {
@@ -94,7 +103,7 @@
     }
     .view-tab.active { color: #065f46; border-bottom-color: #065f46; }
 
-    /* Money Manager Style Daily Feed */
+    /* Daily Feed */
     .day-group {
       background: #fff; border-radius: 8px; margin-bottom: 8px;
       overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.06);
@@ -140,7 +149,7 @@
     }
     .khana-note { font-size: 12px; padding: 6px 10px; border: 1px solid #111; border-top: none; background: #f9fafb; }
 
-    /* Popup Toast Notification */
+    /* Toast Popup */
     #toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
       background: #065f46; color: #fff; padding: 12px 20px; border-radius: 30px;
@@ -196,7 +205,7 @@
   </div>
 
   <div class="container">
-    <!-- Top Summary (Money Manager style) -->
+    <!-- Top Summary -->
     <div class="summary-strip no-print">
       <div><small>Income</small><strong class="c-inc" id="cardIncome">₹0</strong></div>
       <div><small>Expenses</small><strong class="c-exp" id="cardExpense">₹0</strong></div>
@@ -251,7 +260,17 @@
       <div class="view-tab" id="vLedger" onclick="switchView('ledger')">Register Table (A4 View)</div>
     </div>
 
-    <!-- Daily Feed (Money Manager Style) -->
+    <!-- Date Filter Bar -->
+    <div class="filter-bar no-print">
+      <div><strong>Total Entries:</strong> <span id="entryCount">0</span></div>
+      <div class="filter-controls">
+        <label for="filterDate">Date:</label>
+        <input type="date" id="filterDate" onchange="renderDailyFeed()" />
+        <button class="btn btn-light" style="padding:5px 8px;font-size:11px;border:1px solid #d1d5db;" onclick="clearDateFilter()">All Dates</button>
+      </div>
+    </div>
+
+    <!-- Daily Feed -->
     <div id="dailyView" class="no-print"></div>
 
     <!-- Register View & A4 Print -->
@@ -326,7 +345,7 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxGNqTHX4G3VVExw13SdvA3sN1ZWzUAxN137ef--wLohlxJwPMaae71ow6WgpSM3y8-4A/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwkGNLexL5qeFCaY5aaX_M8Le-pMnnJtWHJU5sm3sSxkoRHfmVaxtgODtbZYGRQ5X/exec';
 
     let currentType = 'Income';
     let selectedCategory = 'Juma Chanda';
@@ -371,6 +390,11 @@
       document.getElementById('vLedger').classList.toggle('active', view === 'ledger');
     }
 
+    function clearDateFilter() {
+      document.getElementById('filterDate').value = '';
+      renderDailyFeed();
+    }
+
     function init() {
       const now = new Date();
       const yyyy = now.getFullYear();
@@ -378,7 +402,10 @@
       const dd = String(now.getDate()).padStart(2, '0');
       document.getElementById('monthPicker').value = `${yyyy}-${mm}`;
       document.getElementById('entryDate').value = `${yyyy}-${mm}-${dd}`;
-      document.getElementById('monthPicker').addEventListener('change', loadData);
+      document.getElementById('monthPicker').addEventListener('change', () => {
+        document.getElementById('filterDate').value = '';
+        loadData();
+      });
       renderChips();
       loadData();
     }
@@ -503,13 +530,18 @@
 
     function renderDailyFeed() {
       const wrap = document.getElementById('dailyView');
-      if (entries.length === 0) {
-        wrap.innerHTML = '<div class="panel" style="text-align:center;color:#6b7280;">Is mahine abhi koi entry nahi hai.</div>';
+      const filterDate = document.getElementById('filterDate').value;
+      const list = filterDate ? entries.filter(e => e.date === filterDate) : entries;
+
+      document.getElementById('entryCount').textContent = list.length;
+
+      if (list.length === 0) {
+        wrap.innerHTML = `<div class="panel" style="text-align:center;color:#6b7280;">${filterDate ? 'Is tareekh mein koi entry nahi hai.' : 'Is mahine abhi koi entry nahi hai.'}</div>`;
         return;
       }
 
       const grouped = {};
-      entries.forEach(e => {
+      list.forEach(e => {
         if (!grouped[e.date]) grouped[e.date] = [];
         grouped[e.date].push(e);
       });
@@ -634,7 +666,6 @@
         amount: val
       };
 
-      // Instant screen update (no disappear!)
       entries.push(newEntry);
       renderAll(document.getElementById('monthPicker').value);
       showToast(`✅ Juma ₹${val.toLocaleString('en-IN')} सेव हो गया!`);
